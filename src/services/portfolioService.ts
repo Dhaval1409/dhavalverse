@@ -203,7 +203,7 @@ export async function seedDefaultProjectsToFirestore(
     const safeId = slugifyProjectId(item.id || item.title);
     const path = `projects/${safeId}`;
     try {
-      await setDoc(doc(db, 'projects', safeId), {
+      const payload: Record<string, unknown> = {
         title: item.title,
         subtitle: item.subtitle,
         category: item.category,
@@ -219,7 +219,11 @@ export async function seedDefaultProjectsToFirestore(
         ownerUid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
+      };
+      if (item.liveUrl) {
+        payload.liveUrl = item.liveUrl;
+      }
+      await setDoc(doc(db, 'projects', safeId), payload);
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, path);
     }

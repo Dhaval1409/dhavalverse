@@ -331,6 +331,12 @@ export function ProjectDetailPage({
                       {allImages.length} {allImages.length === 1 ? 'Asset' : 'Assets'}
                     </dd>
                   </div>
+                  {!hasGithubUrl && (
+                    <div className="flex items-center justify-between py-3">
+                      <dt className="text-[#646B7E]">Source Code</dt>
+                      <dd className="font-semibold text-[#434959]">Private Project</dd>
+                    </div>
+                  )}
                 </dl>
 
                 {/* Tech Stack */}

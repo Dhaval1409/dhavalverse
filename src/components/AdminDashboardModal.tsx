@@ -190,15 +190,23 @@ export function AdminDashboardModal({
     await signOut(auth);
   };
 
-  const handleSeedDefaults = async () => {
-    if (!user || !ownerVerified) return;
+  const missingDefaultProjects = DEFAULT_PROJECTS.filter(
+    (def) => !projects.some((existing) => existing.id === def.id)
+  );
+
+  const handleSeedDefaults = async (itemsToImport: ProjectItem[] = DEFAULT_PROJECTS) => {
+    if (!user || !ownerVerified || itemsToImport.length === 0) return;
     setSeedingDefaults(true);
     setProjectError(null);
     setProjectStatus(null);
     try {
-      await seedDefaultProjectsToFirestore(DEFAULT_PROJECTS, user.uid);
+      await seedDefaultProjectsToFirestore(itemsToImport, user.uid);
       await onProjectsChanged();
-      setProjectStatus('Starter projects imported to your database. You can now edit or add images to any item.');
+      setProjectStatus(
+        itemsToImport.length === 1
+          ? `"${itemsToImport[0].title}" synced to your database.`
+          : 'Starter projects imported to your database. You can now edit or add images to any item.'
+      );
     } catch (err) {
       setProjectError(err instanceof Error ? err.message : 'Failed to import starter projects.');
     } finally {
@@ -919,11 +927,15 @@ export function AdminDashboardModal({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                      {usingDefaultProjects && (
+                      {(usingDefaultProjects || missingDefaultProjects.length > 0) && (
                         <button
                           type="button"
                           disabled={seedingDefaults}
-                          onClick={handleSeedDefaults}
+                          onClick={() =>
+                            void handleSeedDefaults(
+                              usingDefaultProjects ? DEFAULT_PROJECTS : missingDefaultProjects
+                            )
+                          }
                           className="inline-flex items-center gap-2 rounded-full border border-[#2348D6] bg-white px-4 py-2.5 text-xs font-semibold text-[#2348D6] transition-colors hover:bg-[#EEF2FF] disabled:opacity-60"
                         >
                           {seedingDefaults ? (
@@ -931,7 +943,9 @@ export function AdminDashboardModal({
                           ) : (
                             <Database className="h-3.5 w-3.5" aria-hidden="true" />
                           )}
-                          Import Starter Projects
+                          {usingDefaultProjects
+                            ? 'Import Starter Projects'
+                            : `Sync New (${missingDefaultProjects.length})`}
                         </button>
                       )}
 
@@ -1012,7 +1026,7 @@ export function AdminDashboardModal({
                             {usingDefaultProjects ? (
                               <button
                                 type="button"
-                                onClick={handleSeedDefaults}
+                                onClick={() => void handleSeedDefaults(DEFAULT_PROJECTS)}
                                 className="inline-flex items-center gap-1.5 rounded-full border border-[#DCDFE9] bg-[#FAF9F6] px-3.5 py-2 text-xs font-semibold text-[#141824] hover:border-[#2348D6] hover:text-[#2348D6]"
                               >
                                 <Database className="h-3.5 w-3.5" aria-hidden="true" />
