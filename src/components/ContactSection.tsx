@@ -96,13 +96,13 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="bg-[#FAF9F6] py-20">
-      <div className="mx-auto max-w-[1200px] px-6">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+    <section id="contact" className="bg-[#FAF9F6] py-14 md:py-20">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Direct Contact Channels */}
           <div className="lg:col-span-5">
             <p className="text-xs font-semibold tracking-wider text-[#2348D6] uppercase">Contact Me</p>
-            <h2 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-[#141824] text-balance md:text-5xl">
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#141824] text-balance sm:text-4xl md:text-5xl">
               Let&apos;s Build Something Bold Together.
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-[#52586A] md:text-base">
@@ -110,15 +110,15 @@ export function ContactSection() {
               and creative interactive experiments.
             </p>
 
-            <div className="mt-8 space-y-5 border-t border-[#E6E8F0] pt-8">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3">
+            <div className="mt-7 space-y-5 border-t border-[#E6E8F0] pt-7 sm:mt-8 sm:pt-8">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-3">
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#2348D6]" aria-hidden="true" />
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs text-[#646B7E]">Email</p>
                     <a
                       href={`mailto:${PROFILE.email}`}
-                      className="text-sm font-semibold text-[#141824] transition-colors hover:text-[#2348D6]"
+                      className="break-all text-sm font-semibold text-[#141824] transition-colors hover:text-[#2348D6]"
                     >
                       {PROFILE.email}
                     </a>
@@ -190,7 +190,7 @@ export function ContactSection() {
 
           {/* Right Column: Interactive Message Form */}
           <div className="lg:col-span-7">
-            <div className="studio-card rounded-3xl p-6 md:p-8">
+            <div className="studio-card rounded-2xl p-5 sm:rounded-3xl sm:p-6 md:p-8">
               {submittedInquiry ? (
                 <div className="py-6">
                   <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#059669]">
@@ -300,14 +300,14 @@ export function ContactSection() {
                     </p>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <div className="flex flex-col-reverse items-stretch justify-between gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                     <p className="text-xs text-[#646B7E]">
-                      Direct replies to <span className="font-medium text-[#141824]">{PROFILE.email}</span>
+                      Direct replies to <span className="font-medium text-[#141824] break-all">{PROFILE.email}</span>
                     </p>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#2348D6] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1B39B0] disabled:opacity-60 whitespace-nowrap shrink-0"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2348D6] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1B39B0] disabled:opacity-60 whitespace-nowrap shrink-0"
                     >
                       {submitting ? (
                         <>

@@ -338,42 +338,53 @@ export function AdminDashboardModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141824]/75 p-4 backdrop-blur-sm md:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141824]/75 p-2.5 backdrop-blur-sm sm:p-4 md:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-dashboard-title"
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[#DCDFE9] bg-[#FAF9F6] shadow-2xl"
+        className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#DCDFE9] bg-[#FAF9F6] shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Modal Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E8F0] bg-white px-6 py-4">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#2348D6] text-white">
-              <Lock className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 id="admin-dashboard-title" className="font-display text-lg font-extrabold text-[#141824]">
-                Owner Admin Dashboard
-              </h2>
-              <p className="text-xs text-[#646B7E]">
-                {ownerVerified && user?.email
-                  ? `Signed in as ${user.email}`
-                  : 'Private portfolio & gallery manager'}
-              </p>
+        <div className="flex flex-col gap-3 border-b border-[#E6E8F0] bg-white px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2348D6] text-white">
+                <Lock className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h2 id="admin-dashboard-title" className="truncate font-display text-base font-extrabold text-[#141824] sm:text-lg">
+                  Owner Admin Dashboard
+                </h2>
+                <p className="truncate text-xs text-[#646B7E]">
+                  {ownerVerified && user?.email
+                    ? `Signed in as ${user.email}`
+                    : 'Private portfolio & gallery manager'}
+                </p>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Admin Dashboard"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DCDFE9] bg-white text-[#141824] transition-colors hover:border-[#2348D6] hover:text-[#2348D6] sm:hidden"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
             {ownerVerified && (
               <>
                 <div className="inline-flex rounded-full border border-[#E0E3ED] bg-[#FAF9F6] p-1">
                   <button
                     type="button"
                     onClick={() => setActiveTab('projects')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-3.5 ${
                       activeTab === 'projects'
                         ? 'bg-[#2348D6] text-white'
                         : 'text-[#52586A] hover:text-[#141824]'
@@ -385,7 +396,7 @@ export function AdminDashboardModal({
                   <button
                     type="button"
                     onClick={() => setActiveTab('inquiries')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-3.5 ${
                       activeTab === 'inquiries'
                         ? 'bg-[#2348D6] text-white'
                         : 'text-[#52586A] hover:text-[#141824]'
@@ -411,7 +422,7 @@ export function AdminDashboardModal({
               type="button"
               onClick={onClose}
               aria-label="Close Admin Dashboard"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DCDFE9] bg-white text-[#141824] transition-colors hover:border-[#2348D6] hover:text-[#2348D6]"
+              className="hidden h-9 w-9 items-center justify-center rounded-full border border-[#DCDFE9] bg-white text-[#141824] transition-colors hover:border-[#2348D6] hover:text-[#2348D6] sm:inline-flex"
             >
               <X className="h-4 w-4" />
             </button>
@@ -419,7 +430,7 @@ export function AdminDashboardModal({
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {/* Gate 1: Auth loading */}
           {!authReady && (
             <div className="flex flex-col items-center justify-center py-20 text-center">

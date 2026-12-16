@@ -66,7 +66,7 @@ export function KineticPalettePlayground({ compact = false }: KineticPalettePlay
         onPointerMove={handlePointerMove}
         onPointerLeave={() => setPointer({ x: 0, y: 0 })}
         className={`relative flex flex-1 items-center justify-center overflow-hidden ${
-          compact ? 'min-h-[220px]' : 'min-h-[340px]'
+          compact ? 'min-h-[200px] sm:min-h-[220px]' : 'min-h-[250px] sm:min-h-[340px]'
         }`}
       >
         {/* Geometric Stripes Backdrop */}
@@ -83,8 +83,8 @@ export function KineticPalettePlayground({ compact = false }: KineticPalettePlay
         {SHAPES.map((shape, idx) => {
           const dir = idx % 2 === 0 ? 1 : -1;
           const color = idx % 2 === 0 ? palette.primary : palette.secondary;
-          const tx = shape.x * (compact ? 0.65 : 1) + pointer.x * 46 * dir + shuffleSeed * 14 * dir;
-          const ty = shape.y * (compact ? 0.65 : 1) + pointer.y * 36 * dir;
+          const tx = shape.x * (compact ? 0.6 : 0.85) + pointer.x * 46 * dir + shuffleSeed * 14 * dir;
+          const ty = shape.y * (compact ? 0.6 : 0.85) + pointer.y * 36 * dir;
           const rot = shape.r + pointer.x * 22 * dir + shuffleSeed * 24 * dir;
 
           return (
@@ -112,7 +112,7 @@ export function KineticPalettePlayground({ compact = false }: KineticPalettePlay
               color: palette.ink,
             }}
             className={`font-display font-extrabold tracking-tight transition-transform duration-150 ease-out ${
-              compact ? 'text-4xl' : 'text-6xl'
+              compact ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-6xl'
             }`}
           >
             EDGE &amp; VIBE
@@ -122,7 +122,7 @@ export function KineticPalettePlayground({ compact = false }: KineticPalettePlay
 
       {/* Controls Bar */}
       {!compact && (
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 bg-[#FAF9F6] px-5 py-3.5 text-[#141824]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#FAF9F6] px-4 py-3 text-[#141824] sm:gap-4 sm:px-5 sm:py-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52586A] mr-1">
               <Palette className="h-3.5 w-3.5 text-[#2348D6]" aria-hidden="true" />
