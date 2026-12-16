@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { signInWithPopup, signOut, type User } from 'firebase/auth';
 import {
+  ArrowDown,
   ArrowLeftRight,
+  ArrowUp,
   Check,
   Database,
   ExternalLink,
@@ -32,6 +34,7 @@ import {
   deleteProjectFromFirestore,
   fetchInquiriesForAdmin,
   isValidImageSrc,
+  reorderProjectsInFirestore,
   seedDefaultProjectsToFirestore,
   validateProjectInput,
   type ProjectPayloadInput,
@@ -125,6 +128,7 @@ export function AdminDashboardModal({
   const [projectError, setProjectError] = useState<string | null>(null);
   const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState<string | null>(null);
   const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null);
+  const [reordering, setReordering] = useState(false);
 
   // Inquiries state
   const [inquiries, setInquiries] = useState<SavedInquiryRecord[]>([]);
@@ -194,13 +198,16 @@ export function AdminDashboardModal({
     (def) => !projects.some((existing) => existing.id === def.id)
   );
 
-  const handleSeedDefaults = async (itemsToImport: ProjectItem[] = DEFAULT_PROJECTS) => {
+  const handleSeedDefaults = async (
+    itemsToImport: ProjectItem[] = DEFAULT_PROJECTS,
+    startingOrder = 0
+  ) => {
     if (!user || !ownerVerified || itemsToImport.length === 0) return;
     setSeedingDefaults(true);
     setProjectError(null);
     setProjectStatus(null);
     try {
-      await seedDefaultProjectsToFirestore(itemsToImport, user.uid);
+      await seedDefaultProjectsToFirestore(itemsToImport, user.uid, startingOrder);
       await onProjectsChanged();
       setProjectStatus(
         itemsToImport.length === 1
@@ -211,6 +218,33 @@ export function AdminDashboardModal({
       setProjectError(err instanceof Error ? err.message : 'Failed to import starter projects.');
     } finally {
       setSeedingDefaults(false);
+    }
+  };
+
+  const handleMoveProject = async (index: number, direction: -1 | 1) => {
+    if (!user || !ownerVerified || reordering) return;
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= projects.length) return;
+
+    const reordered = [...projects];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIndex, 0, moved);
+
+    setReordering(true);
+    setProjectError(null);
+    setProjectStatus(null);
+    try {
+      if (usingDefaultProjects) {
+        await seedDefaultProjectsToFirestore(reordered, user.uid, 0);
+      } else {
+        await reorderProjectsInFirestore(reordered.map((item) => item.id));
+      }
+      await onProjectsChanged();
+      setProjectStatus(`Moved "${moved.title}" ${direction === -1 ? 'up' : 'down'} to #${targetIndex + 1}.`);
+    } catch (err) {
+      setProjectError(err instanceof Error ? err.message : 'Unable to reorder projects.');
+    } finally {
+      setReordering(false);
     }
   };
 
@@ -933,7 +967,8 @@ export function AdminDashboardModal({
                           disabled={seedingDefaults}
                           onClick={() =>
                             void handleSeedDefaults(
-                              usingDefaultProjects ? DEFAULT_PROJECTS : missingDefaultProjects
+                              usingDefaultProjects ? DEFAULT_PROJECTS : missingDefaultProjects,
+                              usingDefaultProjects ? 0 : projects.length
                             )
                           }
                           className="inline-flex items-center gap-2 rounded-full border border-[#2348D6] bg-white px-4 py-2.5 text-xs font-semibold text-[#2348D6] transition-colors hover:bg-[#EEF2FF] disabled:opacity-60"
@@ -981,7 +1016,7 @@ export function AdminDashboardModal({
 
                   {/* Project List */}
                   <div className="space-y-3">
-                    {projects.map((project) => {
+                    {projects.map((project, index) => {
                       const totalImages = 1 + project.galleryImages.length;
                       const confirmingDelete = confirmDeleteProjectId === project.id;
 
@@ -990,8 +1025,35 @@ export function AdminDashboardModal({
                           key={project.id}
                           className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E0E3ED] bg-white p-4 sm:flex-row sm:items-center"
                         >
-                          <div className="flex items-center gap-4">
-                            <div className="h-16 w-24 shrink-0 overflow-hidden rounded-xl border border-[#ECEEF5] bg-[#EEF2FF]">
+                          <div className="flex items-center gap-3 sm:gap-4">
+                            {/* Order Controls (Up / Down) */}
+                            <div className="flex shrink-0 flex-col items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={index === 0 || reordering || seedingDefaults}
+                                onClick={() => void handleMoveProject(index, -1)}
+                                aria-label={`Move ${project.title} up`}
+                                title="Move Up"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#DCDFE9] bg-[#FAF9F6] text-[#141824] transition-colors hover:border-[#2348D6] hover:text-[#2348D6] disabled:cursor-not-allowed disabled:opacity-35"
+                              >
+                                <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                              <span className="font-mono text-[11px] font-semibold text-[#646B7E] tabular-nums">
+                                #{index + 1}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={index === projects.length - 1 || reordering || seedingDefaults}
+                                onClick={() => void handleMoveProject(index, 1)}
+                                aria-label={`Move ${project.title} down`}
+                                title="Move Down"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#DCDFE9] bg-[#FAF9F6] text-[#141824] transition-colors hover:border-[#2348D6] hover:text-[#2348D6] disabled:cursor-not-allowed disabled:opacity-35"
+                              >
+                                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+
+                            <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl border border-[#ECEEF5] bg-[#EEF2FF] sm:w-24">
                               <ResilientImage
                                 src={project.image}
                                 alt={project.title}
@@ -999,7 +1061,7 @@ export function AdminDashboardModal({
                                 className="h-full w-full object-cover"
                               />
                             </div>
-                            <div>
+                            <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2 text-xs text-[#646B7E]">
                                 <span className="font-semibold text-[#2348D6]">{project.category}</span>
                                 <span aria-hidden="true">·</span>
@@ -1015,7 +1077,7 @@ export function AdminDashboardModal({
                                   </>
                                 )}
                               </div>
-                              <h4 className="mt-0.5 font-display text-lg font-bold text-[#141824]">
+                              <h4 className="mt-0.5 font-display text-base font-bold text-[#141824] sm:text-lg">
                                 {project.title}
                               </h4>
                               <p className="line-clamp-1 text-xs text-[#52586A]">{project.subtitle}</p>
@@ -1026,7 +1088,7 @@ export function AdminDashboardModal({
                             {usingDefaultProjects ? (
                               <button
                                 type="button"
-                                onClick={() => void handleSeedDefaults(DEFAULT_PROJECTS)}
+                                onClick={() => void handleSeedDefaults(DEFAULT_PROJECTS, 0)}
                                 className="inline-flex items-center gap-1.5 rounded-full border border-[#DCDFE9] bg-[#FAF9F6] px-3.5 py-2 text-xs font-semibold text-[#141824] hover:border-[#2348D6] hover:text-[#2348D6]"
                               >
                                 <Database className="h-3.5 w-3.5" aria-hidden="true" />

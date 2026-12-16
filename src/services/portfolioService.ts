@@ -10,6 +10,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import type { CraftCategory, ProjectItem } from '../data/portfolioData';
@@ -62,7 +63,7 @@ export async function fetchProjectsFromFirestore(): Promise<ProjectItem[]> {
   try {
     const q = query(collection(db, path), orderBy('updatedAt', 'desc'), limit(50));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((docSnap) => {
+    const items: ProjectItem[] = snapshot.docs.map((docSnap) => {
       const data = docSnap.data();
       return {
         id: docSnap.id,
@@ -85,8 +86,17 @@ export async function fetchProjectsFromFirestore(): Promise<ProjectItem[]> {
           : [],
         githubUrl: String(data.githubUrl ?? ''),
         liveUrl: typeof data.liveUrl === 'string' && data.liveUrl ? data.liveUrl : undefined,
+        sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : undefined,
       };
     });
+
+    items.sort((a, b) => {
+      const orderA = typeof a.sortOrder === 'number' ? a.sortOrder : 9999;
+      const orderB = typeof b.sortOrder === 'number' ? b.sortOrder : 9999;
+      return orderA - orderB;
+    });
+
+    return items;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
@@ -106,6 +116,7 @@ export interface ProjectPayloadInput {
   stack: string[];
   githubUrl: string;
   liveUrl?: string;
+  sortOrder?: number;
 }
 
 export function validateProjectInput(input: ProjectPayloadInput): string | null {
@@ -180,6 +191,7 @@ export async function createOrUpdateProject(
         highlights: cleanHighlights,
         stack: cleanStack,
         githubUrl: input.githubUrl.trim(),
+        sortOrder: typeof input.sortOrder === 'number' ? input.sortOrder : 0,
         ownerUid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -197,9 +209,11 @@ export async function createOrUpdateProject(
 
 export async function seedDefaultProjectsToFirestore(
   projects: ProjectItem[],
-  ownerUid: string
+  ownerUid: string,
+  startingOrder = 0
 ): Promise<void> {
-  for (const item of projects) {
+  for (let index = 0; index < projects.length; index++) {
+    const item = projects[index];
     const safeId = slugifyProjectId(item.id || item.title);
     const path = `projects/${safeId}`;
     try {
@@ -216,6 +230,7 @@ export async function seedDefaultProjectsToFirestore(
         highlights: item.highlights.slice(0, 10),
         stack: item.stack.slice(0, 15),
         githubUrl: item.githubUrl,
+        sortOrder: startingOrder + index,
         ownerUid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -227,6 +242,22 @@ export async function seedDefaultProjectsToFirestore(
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, path);
     }
+  }
+}
+
+export async function reorderProjectsInFirestore(orderedProjectIds: string[]): Promise<void> {
+  const path = 'projects';
+  try {
+    const batch = writeBatch(db);
+    orderedProjectIds.forEach((projectId, index) => {
+      batch.update(doc(db, 'projects', projectId), {
+        sortOrder: index,
+        updatedAt: serverTimestamp(),
+      });
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 

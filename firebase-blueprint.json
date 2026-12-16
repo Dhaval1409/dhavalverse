@@ -71,6 +71,10 @@
           "description": "Optional live deployment URL",
           "maxLength": 500
         },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display order index (0 = top)"
+        },
         "ownerUid": {
           "type": "string",
           "description": "Firebase Auth UID of the portfolio owner",

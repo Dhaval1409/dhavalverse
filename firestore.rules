@@ -64,6 +64,7 @@ service cloud.firestore {
         'stack',
         'githubUrl',
         'liveUrl',
+        'sortOrder',
         'ownerUid',
         'createdAt',
         'updatedAt'
@@ -84,6 +85,7 @@ service cloud.firestore {
       && (data.stack.size() == 0 || (data.stack[0] is string && data.stack[0].size() <= 60))
       && data.githubUrl is string && data.githubUrl.size() <= 500
       && (!('liveUrl' in data) || (data.liveUrl is string && data.liveUrl.size() <= 500))
+      && (!('sortOrder' in data) || (data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000))
       && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
@@ -127,6 +129,7 @@ service cloud.firestore {
           'stack',
           'githubUrl',
           'liveUrl',
+          'sortOrder',
           'updatedAt'
         ]);
       allow delete: if isOwnerAdmin() && isValidId(projectId);

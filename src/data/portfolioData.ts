@@ -15,6 +15,7 @@ export interface ProjectItem {
   stack: string[];
   githubUrl: string;
   liveUrl?: string;
+  sortOrder?: number;
 }
 
 export interface TechPillar {
