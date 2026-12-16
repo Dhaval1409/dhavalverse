@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #faf9f6;
+    color: #141824;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2348d6;
+    outline-offset: 3px;
+  }
+}
+
+/* Editorial card surface */
+.studio-card {
+  background-color: #ffffff;
+  border: 1px solid #e4e6ee;
+  box-shadow: 0 12px 32px -16px rgba(20, 24, 36, 0.12);
+}
+
+/* Soft dotted architectural canvas */
+.bg-studio-dots {
+  background-image: radial-gradient(rgba(35, 72, 214, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Marquee divider animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 26s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}

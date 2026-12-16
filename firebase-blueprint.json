@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project showcase item with main image and multiple gallery images.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Project display title",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Short project tagline",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "description": "Portfolio craft category",
+          "enum": ["Functional", "UI/UX", "Fun"]
+        },
+        "year": {
+          "type": "string",
+          "description": "Year completed",
+          "minLength": 4,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}(-[0-9]{4})?$"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether project spans featured showcase slots"
+        },
+        "image": {
+          "type": "string",
+          "description": "Main cover image URL or local asset path",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Additional gallery image URLs or asset paths (max 8)"
+        },
+        "interactivePlayground": {
+          "type": "boolean",
+          "description": "Whether the project renders an interactive playground stage"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Project overview description",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Key engineering or design bullet points (max 10)"
+        },
+        "stack": {
+          "type": "array",
+          "description": "Technologies used (max 15)"
+        },
+        "githubUrl": {
+          "type": "string",
+          "description": "Repository or source URL",
+          "maxLength": 500
+        },
+        "liveUrl": {
+          "type": "string",
+          "description": "Optional live deployment URL",
+          "maxLength": 500
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the portfolio owner",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "category",
+        "year",
+        "featured",
+        "image",
+        "galleryImages",
+        "interactivePlayground",
+        "summary",
+        "highlights",
+        "stack",
+        "githubUrl",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Visitor contact message submitted through the portfolio contact form.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Sender name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Sender email address",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "track": {
+          "type": "string",
+          "description": "Selected focus area",
+          "enum": ["Functional Engineering", "UI/UX Design", "Fun Visuals", "Software Developer Role"]
+        },
+        "message": {
+          "type": "string",
+          "description": "Inquiry message body",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp"
+        }
+      },
+      "required": ["name", "email", "track", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Publicly readable portfolio projects; writable only by verified portfolio owner."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Visitor contact messages; publicly submittable, readable and deletable only by verified portfolio owner."
+    }
+  }
+}
